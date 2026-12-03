@@ -29,27 +29,27 @@ layout: default
         - An object of the same or a different type can be constructed in the storage of an older object
         - The size and alignment constraints of the storage have to match otherwise undefined behaviour ensues
       - Lifetime end of an object through reuse or release may or may not invoke the destructor
-      - Most class types require a destructor call for correct behaviour so this lifetime end should be used cautiously
-      - When a `delete` expression is used on a pointer to the object the destructor is called implicitly
-        - ```cpp
-          Entity* e = new Entity();
-          delete e; // calls the destructor ~Entity() implicitly
-          ```
-      - When the `operator delete` is invoked it does not invoke the destructor automatically
-        - ```cpp
-          Entity* e = new Entity();
-          operator delete(e); // does not call the destructor ~Entity() implicitly
-          ```
-      - When the storage of an object is reused by a placement `new` expression the object is in an in between state
-        - ```cpp
-          struct S {
-            int m;
-          };
-          S x{1};
-          new(&x) S(x.m);  // referencing x after new has reused its storage is UB
-          ```
-          - The object referenced by `x` is out of its lifetime once `new` has executed
-          - The new object in its storage is not in its lifetime as `S(x.m)` is not complete yet
+        - Most class types require a destructor call for correct behaviour so this lifetime end should be used cautiously
+        - When a `delete` expression is used on a pointer to the object the destructor is called implicitly
+          - ```cpp
+            Entity* e = new Entity();
+            delete e; // calls the destructor ~Entity() implicitly
+            ```
+        - When the `operator delete` is invoked it does not invoke the destructor automatically
+          - ```cpp
+            Entity* e = new Entity();
+            operator delete(e); // does not call the destructor ~Entity() implicitly
+            ```
+        - When the storage of an object is reused by a placement `new` expression the object is in an in between state
+          - ```cpp
+            struct S {
+              int m;
+            };
+            S x{1};
+            new(&x) S(x.m);  // referencing x after new has reused its storage is UB
+            ```
+            - The object referenced by `x` is out of its lifetime once `new` has executed
+            - The new object in its storage is not in its lifetime as `S(x.m)` is not complete yet
     - A pointer to an object of type `T` that is now not within its lifetime has limited uses that are valid
       - The following is valid only if the storage of the object has not yet been reused or released
       - It can be treated as a `void *` and passed to C compatibility code
@@ -108,8 +108,8 @@ layout: default
         - The memory occupied by `o2` exactly overlaps that occupied by `o1`
       - For a sub-object `o1` it can be replaced with another object `o2` if
         - `o1` and `o2` are *corresponding direct sub-objects* as defined above, and
-        - Either the object containing `o1` is non-const, or
-        - `o1` is under a mutable sub-object hierarchy, even if the complete object containing it is const
+        - Either the object containing `o1` is non-const
+        - Or `o1` is under a mutable sub-object hierarchy, even if the complete object containing it is const
       - These rules are relevant as they support new objects to be referenced by the handles to older replaced objects
       - These rules have some nuances and have also evolved since C++17
         - Initially in C++17, objects containing const or reference members were not transparently replaceable
@@ -179,7 +179,7 @@ layout: default
           B* q = new (storage) B{3.14}; // an in-between reuse by non-transparent replacement
           q->~B();
           new (storage) A{17L};         // construct another A
-          assert(p->x == 17);           // UB: now *p cant be used to refer to A{17L}
+          assert(p->x == 17);           // UB: now *p cannot be used to refer to A{17L}
           ```
       - If object `o2` is used to validly transparently replace object `o1` and `o2` is within its lifetime, then
         - A pointer to the original `o1` can be used to validly access `o2`
@@ -316,7 +316,7 @@ layout: default
           - This pattern has the advantage that the link members are co-located with the data, improving cache performance
           - The `ListNode` sub-object has to be at 0 offset with the `Task` object for this to work
       - Similarly unions are required to be pointer inter-convertible with their non static data members
-        - The following is a tagged union pattern used in low level code
+        - The following is a tagged union pattern commonly used in low level code
         - ```cpp
           struct Tag {
             uint32_t mode;    // common initial sequence
@@ -361,8 +361,8 @@ layout: default
           S* sp = &s;
           int* ip = reinterpret_cast<int*>(sp);
           ```
-          - Here, generally `*ip` and `*sp` do not alias each other as they are of different types
-          - But since `ip` is allowed to be `reinterpret_cast` from `sp`, they are allowed to alias each other
+          - Generally `int*` and `S*` do not alias each other as they are of different types
+          - But since `ip` is allowed to be `reinterpret_cast` from `sp`, `*ip` and `*sp` are allowed to alias each other
     - An array object and its first member have the same address but they are not pointer inter-convertible
       - The conversion from 'pointer to array' to 'pointer to first array element' is called array pointer decay
       - This is a lossy conversion in that it loses information about the size of the array
@@ -409,7 +409,7 @@ layout: default
         - ```cpp
           alignas(int) unsigned char buffer[2*sizeof(int)];
           auto p1 = new(buffer) int{10};
-          auto p2 = new(p1 + 1) int{20};
+          auto p2 = new(p1 + 1) int{20}; // This is still ok in C++17
           *(p1 + 1) = 30;                // UB: this usage results in UB in C++17
           ```
           - `p1` in combination with pointer arithmetic could be used to access the object `int{20}` before C++17
@@ -429,7 +429,7 @@ layout: default
         - A dereferencing operation on an invalid pointer, that accesses the value of some type, amounts to undefined behaviour
     - The provenance of a pointer value is a property associated with the value in the context of the C++ abstract machine
       - A pointer value without an associated provenance property is an invalid pointer value
-      - Provenance represents the original object or block allocation from which the pointer value was created
+      - Provenance represents the original object or memory block allocation from which the pointer value was created
       - Pointer values in C++ are created by taking the address of some object or memory allocation
       - Using byte reachability from a pointer value, provenance establishes limits on its valid values and operations
       - Provenance data is usually captured in the compiler's internal representation of code generated during compilation
@@ -446,7 +446,7 @@ layout: default
       - Though this is implemented at a higher level of granularity it does associate properties with a numeric address
       - Memory pages are defined with permissions like read, write, execute
       - Accesses to addresses are checked against the page entry in the page table and its permissions
-      - Although, this is not the same thing as pointer provenance in C++, and is just a far fetched analogy
+      - All the same, this is not the same thing as pointer provenance in C++, and is just a far fetched analogy
     - The current definitions of provenance driven pointer operations validity, conflict with prominent existing systems code
       - The current definitions of provenance as per the C and C++ standards are in conflict with existing C and C++ code
       - Examples of working code in the Linux Kernel are undefined behaviour as per the current C standard
@@ -594,13 +594,13 @@ layout: default
 
       p->~B();                        // explicit destruction of B()
       new (sto) D();                  // a new object D() is created in the same storage
-      p->f();                         // UB: lifetime of B() has ended
+      p->f();                         // UB: possible use of vtable for B while lifetime of B() has ended
 
       B* p_laundered = std::launder(p);
       p_laundered->f();               // this force loads the vtable for D
       ```
       - Since `p->~B()` ends the lifetime of `B()`, `p` becomes invalid
-      - Object `B()` is not transparently replaceable by and `D()` making `p` and invalid pointer
+      - Object `B()` is not transparently replaceable by and `D()` making `p` an invalid pointer
       - The next `p->f()` triggers undefined behaviour and might actually malfunction
       - The compiler can also end up using the cached vtable for `B()` since it tracks the provenance of `p` to `B()`
       - The compiler is free to prune off the call to `p->f()` instead of generating the corresponding object code
@@ -693,7 +693,7 @@ layout: default
           - The purpose of `std::launder` is only to make the new object accessible through an old pointer
       - The returned pointer is only used to access bytes that are reachable through `p`
         - `std::launder` cannot be used to extend the reach of the pointer `p`
-        - In the following example given earlier, `std::launder` can be used to get a pointer to `int{20}`
+        - In the following example given earlier, `std::launder` cannot be used to get a pointer to `int{20}`
           - ```cpp
             alignas(int) unsigned char buffer[2*sizeof(int)];
             auto p1 = new(buffer) int{10};
