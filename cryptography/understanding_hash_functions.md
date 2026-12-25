@@ -44,14 +44,14 @@ layout: default
                 &= -\sum_{i=0}^{n-1} \frac{i}{N} -\sum_{i=0}^{n-1} \frac{i^2}{2N^2} -\sum_{i=0}^{n-1} \frac{i^3}{3N^3} -...\\
                 &= -\frac{n(n-1)}{N \cdot 2} -\frac{n(n-1)(2n-1)}{2N^2 \cdot 6} -\frac{n^2(n-1)^2}{3N^3 \cdot 4} -...\\
                 &\text{Exponentiating both sides}\\
-                P(no collision) &= e^\left(-\frac{n(n-1)}{N \cdot 2} -\frac{n(n-1)(2n-1)}{2N^2 \cdot 6} -...\right)
+                P(no collision) &= e^\left(-\dfrac{n(n-1)}{N \cdot 2} -\dfrac{n(n-1)(2n-1)}{2N^2 \cdot 6} -...\right)
                 \end{align*}
               $$
           - In general if $\dfrac{n^3}{N^2}\ll1$, then the above expression can be approximated by the following
             - $\displaystyle P(no collision) \approx e^{-\left(\dfrac{n(n-1)}{2N}\right)}$
             - The higher order, $O(\dfrac{n^3}{N^2})$ and above terms of the power can be ignored
             - Because of the condition $\dfrac{n^3}{N^2}\ll1$, the relative error of approximation will be small
-            - For a 32 bit hash $\dfrac{n^3}{N^2} \approx 0.000015259$ and for 256 bit hash $\approx 2.94 \times 10^{-39}$
+            - If $n=\sqrt{N}$, for a 32 bit hash $\dfrac{n^3}{N^2} \approx 0.000015259$ and for 256 bit hash $\approx 2.94 \times 10^{-39}$
           - If $\dfrac{n^2}{N} = O(1)$, then as $N \to \infty$, the relative error of approximation $\to 0$, even if $\dfrac{n^3}{N^2}\not\ll1$
             - Because $\dfrac{n^2}{N} = O(1)$, $n$ grows in proportion to $\sqrt{N}$, as $N \to \infty$
             - This is the condition for the probability to converge towards a constant value between $0$ and $1$
@@ -77,13 +77,41 @@ layout: default
               \end{align*}
               $$
             - If $\dfrac{n^2}{N} = O(1)$, then as $N \to \infty$, the probability of finding a collision becomes
-              - $P(collision) = 1-e^{-\frac{c^2}{2}}$ where $c=\frac{n}{\sqrt{N}}$
+              - $P(collision) = 1-e^{-\frac{c^2}{2}} = 1-e^{-\frac{n^2}{2N}}$ where $c=\frac{n}{\sqrt{N}}$
               - Specifically if $c=1$, that is $n=\sqrt{N}$, then $P(collision) = 1-e^{-\frac{1}{2}} = 0.3935$, that is around 39%
-        - qqqq
-
-        - qqqq
+        - If $n \ll \sqrt{N}$, then the probability of collisions is very low
+          - $$
+            \begin{align*}
+            \displaystyle
+            n \ll \sqrt{N} &\implies n^2 \ll N\\
+            &\implies \lim_{N \to \infty} \frac{n^2}{N} = 0\\
+            &\implies \lim_{N \to \infty} \frac{n^2}{2N} = 0\\
+            &\text{Taking limits on approximate probability of collision}\\
+            \lim_{N \to \infty} P(collision) &\approx 1-\lim_{N \to \infty} e^{-\dfrac{n^2}{2N}}\\
+            &\approx 1-e^{-0}\\
+            &\approx 0
+            \end{align*}
+            $$
+        - Similarly if $n \gg \sqrt{N}$, then the probability of collisions is very high
+          - $$
+            \begin{align*}
+            \displaystyle
+            n \gg \sqrt{N} &\implies n^2 \gg N\\
+            &\implies \lim_{N \to \infty} \frac{n^2}{N} = \infty\\
+            &\implies \lim_{N \to \infty} \frac{n^2}{2N} = \infty\\
+            &\text{Taking limits on approximate probability of collision}\\
+            \lim_{N \to \infty} P(collision) &\approx 1-\lim_{N \to \infty} e^{-\dfrac{n^2}{2N}}\\
+            &\approx 1-e^{-\infty}\\
+            &\approx 1-0 \approx 1
+            \end{align*}
+            $$
     - Birthday Attack
+      - A birthday attack is a generic collision attack that just exploits the probability mathematics of hash collisions
+      - For a hash of $b$ bits, the theoretical collision resistance is of $\frac{b}{2}$ bits as explained above
+      - Even for a 128 bit hash, a raw birthday attack is computationally and storage wise infeasible
+      - A birthday attack and its theoretical resistance limit is used for analysis of other attacks and algorithms
     - Chosen-prefix collision
+      - 
     - Identical-prefix collision
   - Pre-image Attack
   - Second Pre-image Attack
