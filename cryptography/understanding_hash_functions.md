@@ -1,0 +1,156 @@
+---
+layout: default
+---
+
+# Understanding Secure Hash Functions
+- Desired properties of hash functions
+  - Known attacks resistance 
+  - Collision resistance
+  - Completeness
+  - Diffusion
+  - Strict Avalanche Criterion
+- Types of hash function attacks
+  - Collision Attack
+    - A hash collision is when two different inputs (pre-images) generate the same hash value
+      - $H(m_1) = H(m_2) \text{ where } m_1 \neq m_2$
+    - A hash collision attack tries to find such pre-images to compromise some algorithm that does not expect a collision
+    - The feasibility of a collision attack depends on the complexity of finding a suitable collision
+      - For a $b$ bit hash function, the complexity of finding a collision is $O(2^{\frac{b}{2}})$
+      - This derives from the Birthday Paradox
+        - Intuitively the probability of finding a birthday clash in a group of people might seem to be not very high
+        - But mathematically it needs only 23 people for there to be a 50% chance of a clash
+        - At 40 people this is around 89% and at 60 people this is close to 100%
+        - As the number of people increases, the possible number of pairs that could have a clash increases multi fold
+      - The generic probability calculations for the above conclusions
+        - The experiment is to calculate $n$ random hash values where $N$ is the maximum number of distinct hash values
+          - Here in general, $N = 2^b$ where $b$ is the number of bits in the hash
+          - If $N = 2^b$, then $2^{\frac{b}{2}} = \sqrt{N}$
+          - For $n=\sqrt{N}$ random hash generations, the probability of a collision is a constant not dependent on $N$
+        - The probability of finding no collisions after $n$ random selections from $N$ possible values is
+          - $\displaystyle P(no collision) = \prod_{i=0}^{n-1} \left(1-\dfrac{i}{N}\right)$
+            - The probability of no collision when only $1$ hash value is randomly generated is $1$
+            - When 2 are randomly generated then it is $(1) (1-\dfrac{1}{N})$
+            - When 3 are randomly generated then it is $(1) (1-\dfrac{1}{N}) (1-\dfrac{2}{N})$
+          - The expression for probability of finding no collisions can be expanded as follows
+            - $$
+                \begin{align*}
+                \displaystyle
+                &\text{Let}\\
+                P(no collision) &= \prod_{i=0}^{n-1} \left(1-\dfrac{i}{N}\right)\\
+                &\text{Taking natural log of both sides}\\
+                \ln(P(no collision)) &= \ln \left(\prod_{i=0}^{n-1} \left(1-\dfrac{i}{N}\right)\right)\\
+                &= \sum_{i=0}^{n-1} \ln \left(1-\dfrac{i}{N}\right)\\
+                &\text{Using Taylor expansion for} \ln(1-x) = -x - \frac{x^2}{2} - \frac{x^3}{3} - ...\\
+                &= -\sum_{i=0}^{n-1} \frac{i}{N} -\sum_{i=0}^{n-1} \frac{i^2}{2N^2} -\sum_{i=0}^{n-1} \frac{i^3}{3N^3} -...\\
+                &= -\frac{n(n-1)}{N \cdot 2} -\frac{n(n-1)(2n-1)}{2N^2 \cdot 6} -\frac{n^2(n-1)^2}{3N^3 \cdot 4} -...\\
+                &\text{Exponentiating both sides}\\
+                P(no collision) &= e^\left(-\frac{n(n-1)}{N \cdot 2} -\frac{n(n-1)(2n-1)}{2N^2 \cdot 6} -...\right)
+                \end{align*}
+              $$
+          - In general if $\dfrac{n^3}{N^2}\ll1$, then the above expression can be approximated by the following
+            - $\displaystyle P(no collision) \approx e^{-\left(\dfrac{n(n-1)}{2N}\right)}$
+            - The higher order, $O(\dfrac{n^3}{N^2})$ and above terms of the power can be ignored
+            - Because of the condition $\dfrac{n^3}{N^2}\ll1$, the relative error of approximation will be small
+            - For a 32 bit hash $\dfrac{n^3}{N^2} \approx 0.000015259$ and for 256 bit hash $\approx 2.94 \times 10^{-39}$
+          - If $\dfrac{n^2}{N} = O(1)$, then as $N \to \infty$, the relative error of approximation $\to 0$, even if $\dfrac{n^3}{N^2}\not\ll1$
+            - Because $\dfrac{n^2}{N} = O(1)$, $n$ grows in proportion to $\sqrt{N}$, as $N \to \infty$
+            - This is the condition for the probability to converge towards a constant value between $0$ and $1$
+            - Let $n = c \sqrt{N}$, for some $c > 0$
+            - The asymptotic analysis of the natural log of the probability of no collision is as follows
+            - $\displaystyle \ln(P(no collision)) = -\frac{n(n-1)}{2N} -\frac{n(n-1)(2n-1)}{12N^2} -...$
+            - $$
+              \begin{align*}
+              \displaystyle
+              &\text{The first term's asymptotic analysis gives a constant limit}\\
+              \lim_{N \to \infty} -\frac{n(n-1)}{2N} &= \lim_{N \to \infty} -\frac{c^2 N}{2N} + \lim_{N \to \infty} \frac{c \sqrt{N}}{2N}\\
+              &= -\frac{c^2}{2} + 0\\
+              &= -\frac{c^2}{2}
+              \end{align*}
+              $$
+            - $$
+              \begin{align*}
+              \displaystyle
+              &\text{The second term's asymptotic analysis tends to zero}\\
+              \lim_{N \to \infty} -\frac{n(n-1)(2n-1)}{12N^2} &= \lim_{N \to \infty} -\frac{2n^3-3n^2+n}{12N^2}\\
+              &= \lim_{N \to \infty} [-\frac{c^3}{6\sqrt{N}} + \frac{c^2}{4N} + \frac{c}{12N^{\frac{3}{2}}}]\\
+              &= 0
+              \end{align*}
+              $$
+            - If $\dfrac{n^2}{N} = O(1)$, then as $N \to \infty$, the probability of finding a collision becomes
+              - $P(collision) = 1-e^{-\frac{c^2}{2}}$ where $c=\frac{n}{\sqrt{N}}$
+              - Specifically if $c=1$, that is $n=\sqrt{N}$, then $P(collision) = 1-e^{-\frac{1}{2}} = 0.3935$, that is around 39%
+        - qqqq
+
+        - qqqq
+    - Birthday Attack
+    - Chosen-prefix collision
+    - Identical-prefix collision
+  - Pre-image Attack
+  - Second Pre-image Attack
+  - Length extension attack
+  - Chosen-Prefix Collision Attack
+  - Side-Channel Attack
+  - Brute-Force & Dictionary Attacks
+  - Rainbow Table Attack
+  - TODO
+- Attack defense techniques
+  - HMAC
+  - Salt and pepper
+  - Key stretching / slow hash functions
+  - Constant-time comparison
+
+- how completeness and the Strict Avalanche Criterion (SAC) are mathematically tested
+- SHA-2 family of hash functions
+  - Merkle–Damgård construction
+- Keccak family of hash functions
+  - Sponge construction
+  - 
+- BLAKE family of hash functions
+  - TODO
+- RIPEMD hash function
+  - TODO
+
+
+<!-- $$
+\prod_{i=0}^{k-1} (1-\frac{i}{N}) \\
+e^-\frac{k(k-1)}{2N}
+$$
+
+
+$$
+\begin{aligned}
+&P = \prod_{i=0}^{k-1} \left(1-\frac{i}{N}\right) \\[2em]
+&\approx e^{-\frac{k(k-1)}{2N}}
+\end{aligned}
+$$ -->
+
+
+
+
+### References:
+1. [Collision Attack](https://en.wikipedia.org/wiki/Collision_attack)
+1. [Birthday Attack](https://en.wikipedia.org/wiki/Birthday_attack)
+1. []()
+1. []()
+1. []()
+1. []()
+1. []()
+1. []()
+1. []()
+1. []()
+1. []()
+1. []()
+
+
+
+https://en.wikipedia.org/wiki/Merkle%E2%80%93Damg%C3%A5rd_construction
+https://en.wikipedia.org/wiki/Avalanche_effect
+https://en.wikipedia.org/wiki/Length_extension_attack
+
+
+https://zodl.com/lessons-from-the-history-of-attacks-on-secure-hash-functions/
+
+
+
+
+

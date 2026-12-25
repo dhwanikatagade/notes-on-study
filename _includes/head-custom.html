@@ -1,0 +1,40 @@
+<!-- 
+Jekyll does not render LaTeX mathematical expressions by default. 
+Jekyll converts Markdown into HTML, but it does not have a built-in 
+mathematics rendering engine.
+
+The following integrates MathJax into the GitHub Pages site.
+
+MathJax runs in the browser and converts LaTeX expressions into 
+properly formatted mathematical notation. It supports both inline 
+and display equations. 
+-->
+
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['$', '$']],
+      displayMath: [
+        ['$$', '$$'],
+        ['\\[', '\\]']
+      ],
+      processEscapes: true
+    },
+    options: {
+      skipHtmlTags: [
+        'script',
+        'noscript',
+        'style',
+        'textarea',
+        'pre',
+        'code'
+      ]
+    }
+  };
+</script>
+
+<script
+  async
+  id="MathJax-script"
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+</script>
