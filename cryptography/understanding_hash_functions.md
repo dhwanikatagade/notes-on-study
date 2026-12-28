@@ -108,8 +108,14 @@ layout: default
     - Birthday Attack
       - A birthday attack is a generic collision attack that just exploits the probability mathematics of hash collisions
       - For a hash of $b$ bits, the theoretical collision resistance is of $\frac{b}{2}$ bits as explained above
-      - Even for a 128 bit hash, a raw birthday attack is computationally and storage wise infeasible
-      - A birthday attack and its theoretical resistance limit is used for analysis of other attacks and algorithms
+      - A birthday attack is useful where the attacker has the freedom to select any two pre-images that have the same hash value
+        - This can be useful for an attack only if some algorithm assumes the pre-image to be the same if the hash is same
+        - Usually the birthday attack is practically used in combination with other vulnerabilities of the hash function
+        - A pure birthday attack alone, where two different random pre-images hash to the same value, is rarely useful
+        - Even for a 128 bit hash, a raw birthday attack is computationally and storage wise infeasible
+      - A birthday attack and its theoretical resistance limit is used for comparative analysis of other attacks and algorithms
+        - A pure birthday attack is relevant as a benchmark for collision resistance of a hash function
+        - Collision resistance is considered compromised if a collision attack better than the birthday attack is found
     - Chosen-prefix collision
       - 
     - Identical-prefix collision
@@ -139,26 +145,12 @@ layout: default
   - TODO
 
 
-<!-- $$
-\prod_{i=0}^{k-1} (1-\frac{i}{N}) \\
-e^-\frac{k(k-1)}{2N}
-$$
-
-
-$$
-\begin{aligned}
-&P = \prod_{i=0}^{k-1} \left(1-\frac{i}{N}\right) \\[2em]
-&\approx e^{-\frac{k(k-1)}{2N}}
-\end{aligned}
-$$ -->
-
-
 
 
 ### References:
 1. [Collision Attack](https://en.wikipedia.org/wiki/Collision_attack)
 1. [Birthday Attack](https://en.wikipedia.org/wiki/Birthday_attack)
-1. []()
+1. [MD5 considered harmful today](https://marc-stevens.nl/research/hashclash/rogue-ca/)
 1. []()
 1. []()
 1. []()
@@ -179,6 +171,7 @@ https://en.wikipedia.org/wiki/Length_extension_attack
 https://zodl.com/lessons-from-the-history-of-attacks-on-secure-hash-functions/
 
 
+https://marc-stevens.nl/research/hashclash/ChosenPrefixCollisions.html
 
 
 
