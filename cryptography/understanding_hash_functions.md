@@ -108,7 +108,7 @@ layout: default
     - Birthday Attack
       - A birthday attack is a generic collision attack that just exploits the probability mathematics of hash collisions
       - For a hash of $b$ bits, the theoretical collision resistance is of $\frac{b}{2}$ bits as explained above
-      - A birthday attack is useful where the attacker has the freedom to select any two pre-images that have the same hash value
+      - This is useful where the attacker is free to select any two different pre-images that have the same hash value
         - This can be useful for an attack only if some algorithm assumes the pre-image to be the same if the hash is same
         - Usually the birthday attack is practically used in combination with other vulnerabilities of the hash function
         - A pure birthday attack alone, where two different random pre-images hash to the same value, is rarely useful
@@ -116,9 +116,23 @@ layout: default
       - A birthday attack and its theoretical resistance limit is used for comparative analysis of other attacks and algorithms
         - A pure birthday attack is relevant as a benchmark for collision resistance of a hash function
         - Collision resistance is considered compromised if a collision attack better than the birthday attack is found
-    - Chosen-prefix collision
-      - 
-    - Identical-prefix collision
+    - Identical-prefix collision attack
+      - This is a constrained version of the collision attack where a common prefix $P$ has to be used
+        - $H(P \mathbin{\Vert} C_1 \mathbin{\Vert} S) = H(P \mathbin{\Vert} C_2 \mathbin{\Vert} S)$
+      - This is easier to calculate but still is less amenable for the use of an attack
+      - It has to conform to formats and layouts of the common prefix and is not flexible enough
+      - Formats like PDF and executables have potential for blocks that can hold seemingly random data
+    - Chosen-prefix collision attack
+      - This is utilised in scenarios where the attacker is free to carefully construct two distinct pre-images
+      - The attacker can chose two distinct prefixes $P_1$ and $P_2$ such that
+        - $H(P_1 \mathbin{\Vert} S_1) = H(P_2 \mathbin{\Vert} S_2)$
+        - Here $P_1 \neq P_2$, and they can be constructed with conflicting meaning to serve the purpose for a useful attack
+        - $S_1$ and $S_2$ are carefully constructed to make the hashes collide
+        - Some algorithmic weakness of the hash is exploited to make the collisions possible
+      - Practical collision constructions are known for MD5 and SHA-1, which are based on the Merkle–Damgård construction
+        - In 2008, researchers were able to create a rogue CA certificate from the digital signature on a real certificate
+          - They were able to create two TBSCertificate portions of X.509 certificates that hash to the same value
+          - As the hash collided, the signature on the hash for the valid certificate remained valid for the fake one too
   - Pre-image Attack
   - Second Pre-image Attack
   - Length extension attack
@@ -151,7 +165,10 @@ layout: default
 1. [Collision Attack](https://en.wikipedia.org/wiki/Collision_attack)
 1. [Birthday Attack](https://en.wikipedia.org/wiki/Birthday_attack)
 1. [MD5 considered harmful today](https://marc-stevens.nl/research/hashclash/rogue-ca/)
-1. []()
+1. [Hash Collisions in Practice](https://havenmessenger.com/blog/posts/hash-collision-attacks-explained/)
+1. [Announcing the first SHA1 collision](https://security.googleblog.com/2017/02/announcing-first-sha1-collision.html)
+1. [First practical collisions that hit both MD5 and SHA-1](https://freenode.net/article/first-practical-collisions-that-hit-both-md5-and-sha-1)
+1. [How a chosen prefix collision is more useful than a standard collision](https://crypto.stackexchange.com/questions/76941/how-a-chosen-prefix-collision-is-more-useful-than-a-standard-collision-concernin)
 1. []()
 1. []()
 1. []()
@@ -172,6 +189,12 @@ https://zodl.com/lessons-from-the-history-of-attacks-on-secure-hash-functions/
 
 
 https://marc-stevens.nl/research/hashclash/ChosenPrefixCollisions.html
+https://www.marc-stevens.nl/research/
 
+Chosen-prefix collisions for MD5 and applications
+https://www.marc-stevens.nl/research/papers/IJACT12-StLdW.pdf
+
+
+https://sha-mbles.github.io/
 
 
